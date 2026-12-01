@@ -1,0 +1,315 @@
+{
+  "version": "1.0",
+  "testProject": "CSharpWorkbench.Tests/CSharpWorkbench.Tests.csproj",
+  "drills": [
+    {
+      "id": "practical-orders-summary",
+      "title": "Orders Summary Aggregator",
+      "category": "PracticalCSharpExercises",
+      "file": "CSharpWorkbench.Tests/PracticalCSharpExercises/OrdersSummaryTest.cs",
+      "testFilter": "OrdersSummaryTest",
+      "tags": ["linq", "collections", "business-logic", "validation", "decimal", "testing"],
+      "estimatedMinutes": 20,
+      "practiceContract": {
+        "kind": "OrdersSummaryBase",
+        "practiceFile": "CSharpWorkbench.Tests/PracticalCSharpExercises/OrdersSummaryPractice.local.cs",
+        "practiceTestFilter": "OrdersSummaryPracticeTests",
+        "twistPrompt": "Add a CancellationToken and support streaming IAsyncEnumerable<Order> without materializing duplicate records into multiple intermediate lists."
+      }
+    },
+    {
+      "id": "fundamentals-linq",
+      "title": "LINQ Core Operations",
+      "category": "CSharpFundamentals",
+      "file": "CSharpWorkbench.Tests/CSharpFundamentals/LinqTest.cs",
+      "testFilter": "LinqTest",
+      "tags": ["linq", "csharp-fundamentals", "collections", "deferred-execution"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "ef-n-plus-one",
+      "title": "Fix N+1 Query Problem in EF Core",
+      "category": "EF",
+      "file": "CSharpWorkbench.Tests/EF/NPlusOneEfTest.cs",
+      "testFilter": "NPlusOneEfTest",
+      "tags": ["ef-core", "sql", "performance", "orm", "database", "testing"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "refactoring-dependency-injection",
+      "title": "Extract Interface and Apply Dependency Injection",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/DependencyInjectionTest.cs",
+      "testFilter": "DependencyInjectionTest",
+      "tags": ["di", "solid", "oop", "testing", "refactoring", "architecture"],
+      "estimatedMinutes": 15,
+      "practiceContract": {
+        "kind": "DependencyInjectionBase",
+        "practiceFile": "CSharpWorkbench.Tests/Refactoring/DependencyInjectionPractice.local.cs",
+        "practiceTestFilter": "DependencyInjectionPracticeTests",
+        "twistPrompt": "Add an IOrderValidator dependency and structured ILogger logging; ensure validation failures do not invoke IDatabase."
+      }
+    },
+    {
+      "id": "refactoring-strategy-pattern",
+      "title": "Replace Complex Conditionals with Strategy Pattern",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/StrategyPatternTest.cs",
+      "testFilter": "StrategyPatternTest",
+      "tags": ["design-patterns", "oop", "solid", "refactoring", "polymorphism"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "refactoring-async-await",
+      "title": "Refactor Synchronous Blocking Code to Async/Await",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/AsyncAwaitTest.cs",
+      "testFilter": "AsyncAwaitTest",
+      "tags": ["async", "concurrency", "performance", "cancellation", "refactoring"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "refactoring-god-class",
+      "title": "Decompose a God Class (Single Responsibility Principle)",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/GodClassTest.cs",
+      "testFilter": "GodClassTest",
+      "tags": ["solid", "oop", "architecture", "refactoring", "clean-code"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "refactoring-cqrs-handlers",
+      "title": "Move Business Logic from Controllers to CQRS Handlers",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/CqrsHandlersTest.cs",
+      "testFilter": "CqrsHandlersTest",
+      "tags": ["cqrs", "aspnet-core", "architecture", "microservices", "refactoring"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "refactoring-result-pattern",
+      "title": "Refactor Exception-Driven Control Flow to Result Pattern",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/ResultPatternTest.cs",
+      "testFilter": "ResultPatternTest",
+      "tags": ["error-handling", "design-patterns", "aspnet-core", "refactoring"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "refactoring-options-pattern",
+      "title": "Extract Hardcoded Configuration into Options Pattern",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/OptionsPatternTest.cs",
+      "testFilter": "OptionsPatternTest",
+      "tags": ["configuration", "aspnet-core", "di", "refactoring", "cloud"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "refactoring-legacy-code",
+      "title": "Add Seams and Unit Tests to Legacy Untested Code",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/LegacyCodeTest.cs",
+      "testFilter": "LegacyCodeTest",
+      "tags": ["testing", "legacy", "refactoring", "oop", "di"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "refactoring-caching-pagination",
+      "title": "Introduce Caching and Pagination to a Slow Endpoint",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/CachingPaginationTest.cs",
+      "testFilter": "CachingPaginationTest",
+      "tags": ["caching", "redis", "pagination", "performance", "aspnet-core", "refactoring"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "refactoring-rich-domain-model",
+      "title": "Encapsulate Business Logic into a Rich Domain Model",
+      "category": "Refactoring",
+      "file": "CSharpWorkbench.Tests/Refactoring/RichDomainModelTest.cs",
+      "testFilter": "RichDomainModelTest",
+      "tags": ["ddd", "oop", "architecture", "refactoring"],
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "cs-two-sum",
+      "title": "Two Sum",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/TwoSumTest.cs",
+      "testFilter": "TwoSumTest",
+      "tags": ["algorithms", "dictionary", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-contains-duplicate",
+      "title": "Contains Duplicate",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ContainsDuplicateTest.cs",
+      "testFilter": "ContainsDuplicateTest",
+      "tags": ["algorithms", "hashset", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-valid-parentheses",
+      "title": "Valid Parentheses",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ValidParenthesesTest.cs",
+      "testFilter": "ValidParenthesesTest",
+      "tags": ["algorithms", "stack", "strings"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-first-non-repeating-char",
+      "title": "First Non-Repeating Character",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/FirstNonRepeatingCharacterTest.cs",
+      "testFilter": "FirstNonRepeatingCharacterTest",
+      "tags": ["algorithms", "dictionary", "strings"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-merge-sorted-arrays",
+      "title": "Merge Sorted Arrays",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/MergeSortedArraysTest.cs",
+      "testFilter": "MergeSortedArraysTest",
+      "tags": ["algorithms", "two-pointers", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-group-anagrams",
+      "title": "Group Anagrams",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/GroupAnagramsTest.cs",
+      "testFilter": "GroupAnagramsTest",
+      "tags": ["algorithms", "dictionary", "strings"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-top-k-frequent",
+      "title": "Top K Frequent Elements",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/TopKFrequentElementsTest.cs",
+      "testFilter": "TopKFrequentElementsTest",
+      "tags": ["algorithms", "dictionary", "priority-queue", "linq"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-binary-search",
+      "title": "Binary Search",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/BinarySearchTest.cs",
+      "testFilter": "BinarySearchTest",
+      "tags": ["algorithms", "binary-search", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-remove-duplicates-sorted",
+      "title": "Remove Duplicates from Sorted Array",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/RemoveDuplicatesFromSortedArrayTest.cs",
+      "testFilter": "RemoveDuplicatesFromSortedArrayTest",
+      "tags": ["algorithms", "two-pointers", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-move-zeroes",
+      "title": "Move Zeroes",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/MoveZeroesTest.cs",
+      "testFilter": "MoveZeroesTest",
+      "tags": ["algorithms", "two-pointers", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-reverse-words",
+      "title": "Reverse Words in a String",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ReverseWordsInAStringTest.cs",
+      "testFilter": "ReverseWordsInAStringTest",
+      "tags": ["algorithms", "strings"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-best-time-stock",
+      "title": "Best Time to Buy and Sell Stock",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/BestTimeToBuyAndSellStockTest.cs",
+      "testFilter": "BestTimeToBuyAndSellStockTest",
+      "tags": ["algorithms", "sliding-window", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-moving-average",
+      "title": "Moving Average from Data Stream",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/MovingAverageFromDataStreamTest.cs",
+      "testFilter": "MovingAverageFromDataStreamTest",
+      "tags": ["algorithms", "queue", "sliding-window"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-queue-using-stacks",
+      "title": "Implement Queue using Stacks",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ImplementQueueUsingStacksTest.cs",
+      "testFilter": "ImplementQueueUsingStacksTest",
+      "tags": ["algorithms", "stack", "queue", "data-structures"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-stack-using-queues",
+      "title": "Implement Stack using Queues",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ImplementStackUsingQueuesTest.cs",
+      "testFilter": "ImplementStackUsingQueuesTest",
+      "tags": ["algorithms", "stack", "queue", "data-structures"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-min-stack",
+      "title": "Min Stack",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/MinStackTest.cs",
+      "testFilter": "MinStackTest",
+      "tags": ["algorithms", "stack", "data-structures"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-merge-intervals",
+      "title": "Merge Intervals",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/MergeIntervalsTest.cs",
+      "testFilter": "MergeIntervalsTest",
+      "tags": ["algorithms", "sorting", "intervals"],
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "cs-valid-palindrome",
+      "title": "Valid Palindrome",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/ValidPalindromeTest.cs",
+      "testFilter": "ValidPalindromeTest",
+      "tags": ["algorithms", "two-pointers", "strings"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-intersection-arrays",
+      "title": "Intersection of Two Arrays",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/IntersectionOfTwoArraysTest.cs",
+      "testFilter": "IntersectionOfTwoArraysTest",
+      "tags": ["algorithms", "hashset", "arrays"],
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "cs-find-missing-number",
+      "title": "Find Missing Number",
+      "category": "EasyCSDataStructures",
+      "file": "CSharpWorkbench.Tests/EasyCSDataStructures/FindMissingNumberTest.cs",
+      "testFilter": "FindMissingNumberTest",
+      "tags": ["algorithms", "math", "arrays"],
+      "estimatedMinutes": 10
+    }
+  ]
+}

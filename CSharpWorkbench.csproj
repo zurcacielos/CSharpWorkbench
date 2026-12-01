@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefaultItemExcludes>$(DefaultItemExcludes);CSharpWorkbench.Tests\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);CSharpWorkbench.Tests\**;PracticeDev.Cli\**;PracticeDev.Cli.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>

@@ -78,8 +78,13 @@ public interface IDatabase
     bool SaveOrder(string orderId, decimal amount);
 }
 
+public interface IOrderProcessor
+{
+    bool ProcessOrder(string orderId, decimal amount);
+}
+
 // REFACTOR STEP 2: Use Constructor Injection for the dependency
-public class OrderProcessorRefactored
+public class OrderProcessorRefactored : IOrderProcessor
 {
     private readonly IDatabase _database;
 
@@ -103,30 +108,24 @@ public class OrderProcessorRefactored
 }
 
 // ==============================================================================
-// TESTS
+// SHARED TEST CONTRACT (Reused by both Refactored and Local Practice drills)
 // ==============================================================================
-public class DependencyInjectionTest
+public abstract class DependencyInjectionTestsBase
 {
-    [Fact]
-    public void BadProcessor_AlwaysHitsRealDatabase()
-    {
-        var processor = new OrderProcessorBad();
-        var result = processor.ProcessOrder("ORD-123", 150.00m);
-
-        Assert.True(result);
-        // Note: We can't easily verify if SaveOrder was actually called without hitting the real DB!
-    }
+    protected abstract IOrderProcessor CreateProcessor(IDatabase database);
 
     // A fake implementation of IDatabase just for testing
-    private class FakeDatabase : IDatabase
+    protected class FakeDatabase : IDatabase
     {
         public bool WasCalled { get; private set; }
-        public string LastOrderId { get; private set; }
+        public string? LastOrderId { get; private set; }
+        public decimal LastAmount { get; private set; }
 
         public bool SaveOrder(string orderId, decimal amount)
         {
             WasCalled = true;
             LastOrderId = orderId;
+            LastAmount = amount;
             return true; // Simulate success without hitting a real DB
         }
     }
@@ -136,7 +135,7 @@ public class DependencyInjectionTest
     {
         // 1. Arrange: Create our fake database and inject it
         var fakeDb = new FakeDatabase();
-        var processor = new OrderProcessorRefactored(fakeDb);
+        var processor = CreateProcessor(fakeDb);
 
         // 2. Act
         var result = processor.ProcessOrder("ORD-456", 200.00m);
@@ -148,5 +147,45 @@ public class DependencyInjectionTest
         // We can now verify the exact behavior of our processor without side effects!
         Assert.True(fakeDb.WasCalled);
         Assert.Equal("ORD-456", fakeDb.LastOrderId);
+        Assert.Equal(200.00m, fakeDb.LastAmount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-50)]
+    public void RefactoredProcessor_NonPositiveAmount_ReturnsFalseWithoutCallingDatabase(decimal amount)
+    {
+        var fakeDb = new FakeDatabase();
+        var processor = CreateProcessor(fakeDb);
+
+        var result = processor.ProcessOrder("ORD-BAD", amount);
+
+        Assert.False(result);
+        Assert.False(fakeDb.WasCalled);
+    }
+
+    [Fact]
+    public void RefactoredProcessor_NullDatabase_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => CreateProcessor(null!));
+    }
+}
+
+// ==============================================================================
+// TESTS
+// ==============================================================================
+public class DependencyInjectionTest : DependencyInjectionTestsBase
+{
+    protected override IOrderProcessor CreateProcessor(IDatabase database) =>
+        new OrderProcessorRefactored(database);
+
+    [Fact]
+    public void BadProcessor_AlwaysHitsRealDatabase()
+    {
+        var processor = new OrderProcessorBad();
+        var result = processor.ProcessOrder("ORD-123", 150.00m);
+
+        Assert.True(result);
+        // Note: We can't easily verify if SaveOrder was actually called without hitting the real DB!
     }
 }

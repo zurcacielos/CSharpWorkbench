@@ -21,3 +21,5 @@
 
 # Local specific files
 *.local.*
+nupkg/
+

@@ -1,0 +1,62 @@
+{
+  "jdName": "example-jd",
+  "sourceFile": "jds/example-jd.md",
+  "generatedAtUtc": "2026-12-01T00:00:00Z",
+  "requirements": [
+    {
+      "area": "OOP, SOLID & Design Patterns",
+      "priority": "High",
+      "weight": 25,
+      "status": "Covered",
+      "drillIds": [
+        "refactoring-dependency-injection",
+        "refactoring-strategy-pattern",
+        "refactoring-god-class",
+        "refactoring-rich-domain-model"
+      ],
+      "gapNotes": ""
+    },
+    {
+      "area": "Async, Concurrency & Backend Resilience",
+      "priority": "High",
+      "weight": 20,
+      "status": "Covered",
+      "drillIds": [
+        "refactoring-async-await",
+        "refactoring-result-pattern",
+        "refactoring-options-pattern"
+      ],
+      "gapNotes": ""
+    },
+    {
+      "area": "EF Core, SQL & Caching/Pagination",
+      "priority": "High",
+      "weight": 25,
+      "status": "Partial",
+      "drillIds": [
+        "ef-n-plus-one",
+        "refactoring-caching-pagination"
+      ],
+      "gapNotes": "Add drills for EF Core AsNoTracking/projections, optimistic concurrency, and SQL indexing."
+    },
+    {
+      "area": "Practical C# Data Processing & LINQ",
+      "priority": "High",
+      "weight": 15,
+      "status": "Partial",
+      "drillIds": [
+        "practical-orders-summary",
+        "fundamentals-linq"
+      ],
+      "gapNotes": "Add Invoice Validation, CSV Import, and Records Merge drills."
+    },
+    {
+      "area": "ASP.NET Core REST API & OpenAPI",
+      "priority": "Medium",
+      "weight": 15,
+      "status": "Missing",
+      "drillIds": [],
+      "gapNotes": "Add Minimal API / Controller integration tests with ProblemDetails and validation."
+    }
+  ]
+}

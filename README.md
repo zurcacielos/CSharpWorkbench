@@ -1,6 +1,55 @@
 # C# .NET Workbench
 
-Small C#/.NET projects for backend services, API design, data handling, validation, testing, and maintainable application code.
+Senior C#/.NET interview preparation workbench combining test-driven `*Bad` vs. `*Refactored` drills, spaced-repetition tracking (`pd` global CLI), multi-JD coverage matrices, and IDE agent workflows (Antigravity IDE and JetBrains Rider with Air).
+
+## Quickstart (2 Minutes)
+
+1. Install the global `pd` CLI tool and register this workspace once:
+   ```powershell
+   # Windows (PowerShell)
+   .\scripts\install-cli.ps1
+   ```
+   ```bash
+   # macOS / Linux
+   ./scripts/install-cli.sh
+   ```
+2. Check your status from **any folder** on your machine:
+   ```bash
+   pd status
+   ```
+3. Start practicing with one zero-argument command (resumes any unfinished drill, or auto-starts the next recommended drill):
+   ```bash
+   pd practice   # Resumes unfinished drill without overwriting edits, or starts the next one
+   pd check      # Run practice tests + log rep + schedule next due date
+   ```
+
+## PracticeDev CLI (`pd`) Reference
+
+`pd` resolves your workspace automatically via `--workspace`, `PRACTICEDEV_WORKSPACE`, parent folder lookup for `catalog.json`, or `~/.practicedev/config.json` (saved by `pd init`).
+
+| Command | Purpose |
+|---|---|
+| `pd init [path]` | Save workbench path globally so `pd` works from any folder |
+| `pd status` | Global progress, active JD coverage %, gaps, active timer, and exact next command |
+| `pd current` (or `pd drill`) | Show current unfinished drill, or next recommended drill if idle (read-only) |
+| `pd next` | Print only the highest-priority next action (read-only) |
+| `pd drill list [--due] [--jd] [--category <c>] [--tag <t>]` | List catalog drills with Copy/Recall/Twist reps and due status (alias: `pd list`) |
+| `pd practice [--mode copy\|recall\|twist]` | Resume active unfinished drill (safe, never overwrites edits), or auto-start next recommended drill |
+| `pd start [drill-id] [--mode copy\|recall\|twist]` | Start/reset a specific drill stub (or behave like `pd practice` if ID omitted) |
+| `pd check [drill-id] [--note "..."]` | Run xUnit tests on the practice stub; log rep, duration, and Leitner `nextDueUtc` on pass |
+| `pd log <drill-id> [--mode copy\|recall\|twist] [--minutes <n>]` | Log a manual/whiteboard rep without a stub |
+| `pd clean [drill-id \| --all]` | Remove temporary `*Practice.local.cs` stubs (keeps `practice-log.local.json`) |
+| `pd jd add <name> <file>` | Register a JD into `jds/<name>.local.md`, set it active, and print the IDE agent mapping prompt |
+| `pd jd list` | List all registered JDs with catalog coverage % and practiced readiness % |
+| `pd jd use <name>` | Switch active JD instantly without Git branches and without losing any progress |
+| `pd jd gaps [name]` | Show `Missing`/`Partial` JD requirements + IDE agent prompt to close top gap |
+| `pd catalog validate` | Verify every `catalog.json` entry maps to a file on disk |
+
+## Multi-JD & IDE Workflows
+
+- **Switching JDs never loses progress**: All completed reps live in one unified `practice-log.local.json` keyed by `drillId`. Each JD lives in `jds/<name>.local.md` + `jds/<name>.matrix.local.json` (all `*.local.*` files are gitignored).
+- **Full playbook for Antigravity IDE & JetBrains Rider (with Air)**: See [docs/WORKFLOWS.md](docs/WORKFLOWS.md) for daily loops, unit test runner usage, and copy-paste agent prompts (JD mapping, gap drill authoring, senior code review, and mock panel interviews).
+- **JD schema & examples**: See [jds/README.md](jds/README.md) and [jds/example-jd.matrix.json](jds/example-jd.matrix.json).
 
 ## Coverage
 
