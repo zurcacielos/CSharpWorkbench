@@ -48,6 +48,7 @@ Senior C#/.NET interview preparation workbench combining test-driven `*Bad` vs. 
 ## Multi-JD & IDE Workflows
 
 - **Switching JDs never loses progress**: All completed reps live in one unified `practice-log.local.json` keyed by `drillId`. Each JD lives in `jds/<name>.local.md` + `jds/<name>.matrix.local.json` (all `*.local.*` files are gitignored).
+- **AI Agent Instructions**: See [AGENTS.md](AGENTS.md) for the committed instruction contract read by Antigravity IDE, JetBrains Rider (Air), and other coding agents.
 - **Full playbook for Antigravity IDE & JetBrains Rider (with Air)**: See [docs/WORKFLOWS.md](docs/WORKFLOWS.md) for daily loops, unit test runner usage, and copy-paste agent prompts (JD mapping, gap drill authoring, senior code review, and mock panel interviews).
 - **JD schema & examples**: See [jds/README.md](jds/README.md) and [jds/example-jd.matrix.json](jds/example-jd.matrix.json).
 
