@@ -30,12 +30,14 @@ Senior C#/.NET interview preparation workbench combining test-driven `*Bad` vs. 
 | Command | Purpose |
 |---|---|
 | `pd init [path]` | Save workbench path globally so `pd` works from any folder |
+| `pd config [editor <cmd\|clear>]` | Show or set preferred editor command (`rider`, `antigravity`, or custom) for `pd open` / `--open` |
 | `pd status` | Global progress, active JD coverage %, gaps, active timer, and exact next command |
-| `pd current` (or `pd drill`) | Show current unfinished drill, or next recommended drill if idle (read-only) |
+| `pd current` (or `pd drill`) | Show current unfinished drill (`path:line` for Ctrl+Click), or next recommended drill if idle |
 | `pd next` | Print only the highest-priority next action (read-only) |
 | `pd drill list [--due] [--jd] [--category <c>] [--tag <t>]` | List catalog drills with Copy/Recall/Twist reps and due status (alias: `pd list`) |
-| `pd practice [--mode copy\|recall\|twist]` | Resume active unfinished drill (safe, never overwrites edits), or auto-start next recommended drill |
-| `pd start [drill-id] [--mode copy\|recall\|twist]` | Start/reset a specific drill stub (or behave like `pd practice` if ID omitted) |
+| `pd practice [--mode copy\|recall\|twist] [--open]` | Resume active unfinished drill (never overwrites edits), or auto-start next recommended drill |
+| `pd start [drill-id] [--mode copy\|recall\|twist] [--open]` | Start/reset a specific drill stub (or behave like `pd practice` if ID omitted) |
+| `pd open` | Open active practice file in your configured editor at the first `TODO` line |
 | `pd check [drill-id] [--note "..."]` | Run xUnit tests on the practice stub; log rep, duration, and Leitner `nextDueUtc` on pass |
 | `pd log <drill-id> [--mode copy\|recall\|twist] [--minutes <n>]` | Log a manual/whiteboard rep without a stub |
 | `pd clean [drill-id \| --all]` | Remove temporary `*Practice.local.cs` stubs (keeps `practice-log.local.json`) |

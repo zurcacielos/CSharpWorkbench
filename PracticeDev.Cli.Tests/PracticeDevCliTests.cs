@@ -42,11 +42,29 @@ public sealed class PracticeDevCliTests : IDisposable
         }
     }
 
+    private sealed class FakeFileOpener : IFileOpener
+    {
+        public string? LastPath { get; private set; }
+        public int LastLine { get; private set; }
+        public string? LastEditor { get; private set; }
+        public int OpenCount { get; private set; }
+
+        public FileOpenResult Open(string absoluteFilePath, int lineNumber, string? editorCommand)
+        {
+            OpenCount++;
+            LastPath = absoluteFilePath;
+            LastLine = lineNumber;
+            LastEditor = editorCommand;
+            return new FileOpenResult(true, $"Opened {absoluteFilePath}:{lineNumber}");
+        }
+    }
+
     private (int ExitCode, string StdOut, string StdErr) Invoke(
         string[] args,
         string? cwd = null,
         ITestRunner? testRunner = null,
-        DateTimeOffset? now = null)
+        DateTimeOffset? now = null,
+        IFileOpener? fileOpener = null)
     {
         var storage = new StorageService(_globalConfigPath);
         var locator = new WorkspaceLocator(
@@ -62,7 +80,8 @@ public sealed class PracticeDevCliTests : IDisposable
             testRunner ?? new FakeTestRunner(true),
             clock: () => now ?? new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero),
             output: stdout,
-            error: stderr);
+            error: stderr,
+            fileOpener: fileOpener);
 
         var code = app.Run(args);
         return (code, stdout.ToString(), stderr.ToString());
@@ -236,6 +255,36 @@ public sealed class PracticeDevCliTests : IDisposable
         Assert.Equal(0, nextStart.ExitCode);
         Assert.Contains("Started drill : refactoring-dependency-injection", nextStart.StdOut);
         Assert.Contains("Mode          : recall", nextStart.StdOut);
+    }
+
+    [Fact]
+    public void ConfigOpenAndClickablePathLine_OpensAtFirstTodoLine()
+    {
+        var opener = new FakeFileOpener();
+
+        var cfgSet = Invoke(["config", "editor", "rider"]);
+        Assert.Equal(0, cfgSet.ExitCode);
+        Assert.Contains("Saved editor command: rider", cfgSet.StdOut);
+
+        var startOpen = Invoke(["practice", "--open"], fileOpener: opener);
+        Assert.Equal(0, startOpen.ExitCode);
+
+        var practiceFile = Path.Combine(_workspace, "CSharpWorkbench.Tests", "Refactoring", "DependencyInjectionPractice.local.cs");
+        var expectedTodoLine = PracticeStubGenerator.FindFirstTodoLine(practiceFile);
+        Assert.True(expectedTodoLine > 1);
+        Assert.Contains($"{practiceFile}:{expectedTodoLine}", startOpen.StdOut);
+        Assert.Equal(1, opener.OpenCount);
+        Assert.Equal(practiceFile, opener.LastPath);
+        Assert.Equal(expectedTodoLine, opener.LastLine);
+        Assert.Equal("rider", opener.LastEditor);
+
+        var openCmd = Invoke(["open"], fileOpener: opener);
+        Assert.Equal(0, openCmd.ExitCode);
+        Assert.Equal(2, opener.OpenCount);
+
+        var cfgClear = Invoke(["config", "editor", "clear"]);
+        Assert.Equal(0, cfgClear.ExitCode);
+        Assert.Contains("Cleared editor command", cfgClear.StdOut);
     }
 
     private static void SeedSampleWorkspace(string workspaceRoot)

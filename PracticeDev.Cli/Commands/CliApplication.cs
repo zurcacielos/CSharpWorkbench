@@ -8,6 +8,7 @@ public sealed class CliApplication
     private readonly StorageService _storage;
     private readonly WorkspaceLocator _locator;
     private readonly ITestRunner _testRunner;
+    private readonly IFileOpener _fileOpener;
     private readonly Func<DateTimeOffset> _clock;
     private readonly TextWriter _out;
     private readonly TextWriter _err;
@@ -18,11 +19,13 @@ public sealed class CliApplication
         ITestRunner testRunner,
         Func<DateTimeOffset>? clock = null,
         TextWriter? output = null,
-        TextWriter? error = null)
+        TextWriter? error = null,
+        IFileOpener? fileOpener = null)
     {
         _storage = storage;
         _locator = locator;
         _testRunner = testRunner;
+        _fileOpener = fileOpener ?? new SystemFileOpener();
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
         _out = output ?? Console.Out;
         _err = error ?? Console.Error;
@@ -45,12 +48,14 @@ public sealed class CliApplication
             {
                 "help" or "-h" or "--help" => RunHelp(),
                 "init" => RunInit(rest, explicitWorkspace),
+                "config" => RunConfig(rest),
                 "status" => RunStatus(explicitWorkspace),
                 "current" => RunCurrent(explicitWorkspace),
                 "next" => RunNext(explicitWorkspace),
                 "drill" => RunDrill(rest, explicitWorkspace),
                 "list" => RunList(rest, explicitWorkspace),
                 "practice" => RunPractice(rest, explicitWorkspace),
+                "open" => RunOpen(explicitWorkspace),
                 "jd" => RunJd(rest, explicitWorkspace),
                 "start" => RunStart(rest, explicitWorkspace),
                 "check" or "verify" => RunCheck(rest, explicitWorkspace),
@@ -76,6 +81,7 @@ public sealed class CliApplication
         _out.WriteLine();
         _out.WriteLine("Core Commands:");
         _out.WriteLine("  pd init [path]                           Save workbench path globally so 'pd' works from any folder");
+        _out.WriteLine("  pd config [editor <cmd|clear>]           Show or set preferred editor command for 'pd open' / '--open'");
         _out.WriteLine("  pd status                                Show global progress, active JD coverage, and next command");
         _out.WriteLine("  pd current                               Show current unfinished drill (or next recommended drill, read-only)");
         _out.WriteLine("  pd next                                  Show only the single highest-priority next action (read-only)");
@@ -84,9 +90,11 @@ public sealed class CliApplication
         _out.WriteLine("                                           List drills with copy/recall/twist reps and due status (alias: pd list)");
         _out.WriteLine();
         _out.WriteLine("Practice Loop:");
-        _out.WriteLine("  pd practice [--mode copy|recall|twist]   Resume active unfinished drill, or auto-start the next recommended drill");
-        _out.WriteLine("  pd start [drill-id] [--mode copy|recall|twist]");
+        _out.WriteLine("  pd practice [--mode copy|recall|twist] [--open]");
+        _out.WriteLine("                                           Resume active unfinished drill, or auto-start the next recommended drill");
+        _out.WriteLine("  pd start [drill-id] [--mode copy|recall|twist] [--open]");
         _out.WriteLine("                                           Start/reset a specific drill stub (or auto-pick next if ID omitted)");
+        _out.WriteLine("  pd open                                  Open active practice file in configured editor at first TODO line");
         _out.WriteLine("  pd check [drill-id] [--note \"...\"]       Run practice tests and record rep + next due date on pass");
         _out.WriteLine("  pd log <drill-id> [--mode copy|recall|twist] [--minutes <n>] [--note \"...\"]");
         _out.WriteLine("                                           Record a manual/whiteboard rep without running a stub");
@@ -197,9 +205,10 @@ public sealed class CliApplication
         if (state.ActiveSession is not null)
         {
             var elapsed = now - state.ActiveSession.StartedAtUtc;
+            var absFile = Path.Combine(workspace, state.ActiveSession.PracticeFile.Replace('/', Path.DirectorySeparatorChar));
             _out.WriteLine("Active Session:");
             _out.WriteLine($"  Drill   : {state.ActiveSession.DrillId} (mode: {state.ActiveSession.Mode})");
-            _out.WriteLine($"  File    : {state.ActiveSession.PracticeFile}");
+            _out.WriteLine($"  File    : {PracticeStubGenerator.FormatClickablePath(absFile)}");
             _out.WriteLine($"  Elapsed : {(int)Math.Max(0, elapsed.TotalMinutes)}m {Math.Max(0, elapsed.Seconds)}s");
             _out.WriteLine();
         }
@@ -213,6 +222,78 @@ public sealed class CliApplication
             _out.WriteLine("  Tip : Or simply run `pd practice` to start it without typing the drill ID.");
         }
         return 0;
+    }
+
+    private int RunConfig(List<string> args)
+    {
+        var config = _storage.LoadGlobalConfig();
+
+        if (args.Count == 0)
+        {
+            _out.WriteLine($"Config file       : {_storage.GlobalConfigPath}");
+            _out.WriteLine($"Default workspace : {config.DefaultWorkspace ?? "(not set - run `pd init`)"}");
+            _out.WriteLine($"Editor command    : {config.EditorCommand ?? "(OS default - set via `pd config editor rider` or `pd config editor antigravity`)"}");
+            return 0;
+        }
+
+        if (args[0].Equals("editor", StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Count < 2)
+            {
+                _out.WriteLine($"Editor command: {config.EditorCommand ?? "(OS default)"}");
+                return 0;
+            }
+
+            var value = string.Join(" ", args.Skip(1)).Trim();
+            if (value.Equals("clear", StringComparison.OrdinalIgnoreCase) || value.Equals("none", StringComparison.OrdinalIgnoreCase))
+            {
+                config.EditorCommand = null;
+                _storage.SaveGlobalConfig(config);
+                _out.WriteLine("Cleared editor command. `pd open` will use the OS default handler.");
+                return 0;
+            }
+
+            config.EditorCommand = value;
+            _storage.SaveGlobalConfig(config);
+            _out.WriteLine($"Saved editor command: {config.EditorCommand}");
+            _out.WriteLine("Run `pd practice --open` or `pd open` to open the active practice file directly.");
+            return 0;
+        }
+
+        return UnknownCommand($"config {args[0]}");
+    }
+
+    private int RunOpen(string? explicitWorkspace)
+    {
+        if (!TryResolveWorkspace(explicitWorkspace, out var workspace))
+        {
+            return 1;
+        }
+
+        var state = _storage.LoadPracticeState(workspace);
+        if (state.ActiveSession is null)
+        {
+            _err.WriteLine("No active practice drill to open. Run `pd practice --open` to start one.");
+            return 1;
+        }
+
+        var absFile = Path.Combine(workspace, state.ActiveSession.PracticeFile.Replace('/', Path.DirectorySeparatorChar));
+        return OpenPracticeFile(absFile);
+    }
+
+    private int OpenPracticeFile(string absolutePath)
+    {
+        var line = PracticeStubGenerator.FindFirstTodoLine(absolutePath);
+        var config = _storage.LoadGlobalConfig();
+        var result = _fileOpener.Open(absolutePath, line, config.EditorCommand);
+        if (result.Launched)
+        {
+            _out.WriteLine(result.Message);
+            return 0;
+        }
+
+        _err.WriteLine(result.Message);
+        return 1;
     }
 
     private int RunDrill(List<string> args, string? explicitWorkspace)
@@ -254,7 +335,7 @@ public sealed class CliApplication
 
             _out.WriteLine($"Current drill : {state.ActiveSession.DrillId}{(drill is not null ? $" - {drill.Title}" : string.Empty)}");
             _out.WriteLine($"Mode          : {state.ActiveSession.Mode}");
-            _out.WriteLine($"Practice file : {absFile}");
+            _out.WriteLine($"Practice file : {PracticeStubGenerator.FormatClickablePath(absFile)}");
             _out.WriteLine($"Elapsed       : {(int)Math.Max(0, elapsed.TotalMinutes)}m {Math.Max(0, elapsed.Seconds)}s");
             if (state.ActiveSession.Mode.Equals("copy", StringComparison.OrdinalIgnoreCase) && drill is not null)
             {
@@ -306,6 +387,7 @@ public sealed class CliApplication
             return 1;
         }
 
+        var shouldOpen = args.Any(a => a.Equals("--open", StringComparison.OrdinalIgnoreCase));
         var now = _clock();
         var catalog = _storage.LoadCatalog(workspace);
         var log = _storage.LoadPracticeLog(workspace);
@@ -331,11 +413,15 @@ public sealed class CliApplication
 
             var elapsed = now - state.ActiveSession.StartedAtUtc;
             _out.WriteLine($"Mode          : {state.ActiveSession.Mode}");
-            _out.WriteLine($"Practice file : {absFile}");
+            _out.WriteLine($"Practice file : {PracticeStubGenerator.FormatClickablePath(absFile)}");
             _out.WriteLine($"Elapsed       : {(int)Math.Max(0, elapsed.TotalMinutes)}m {Math.Max(0, elapsed.Seconds)}s");
             if (state.ActiveSession.Mode.Equals("copy", StringComparison.OrdinalIgnoreCase) && activeDrill is not null)
             {
                 _out.WriteLine($"Reference file: {Path.Combine(workspace, activeDrill.File.Replace('/', Path.DirectorySeparatorChar))}");
+            }
+            if (shouldOpen)
+            {
+                OpenPracticeFile(absFile);
             }
             _out.WriteLine();
             _out.WriteLine("When done, run:");
@@ -364,7 +450,7 @@ public sealed class CliApplication
             ? SpacedRepetitionService.ParseMode(explicitModeRaw)
             : next.RecommendedMode ?? PracticeMode.Recall;
 
-        return StartSpecificDrill(workspace, catalog, next.DrillId, modeToUse);
+        return StartSpecificDrill(workspace, catalog, next.DrillId, modeToUse, shouldOpen);
     }
 
     private int RunList(List<string> args, string? explicitWorkspace)
@@ -630,13 +716,19 @@ public sealed class CliApplication
             return 1;
         }
 
+        var shouldOpen = args.Any(a => a.Equals("--open", StringComparison.OrdinalIgnoreCase));
         var drillId = positional[0];
         var mode = SpacedRepetitionService.ParseMode(GetOptionValue(args, "--mode"));
         var catalog = _storage.LoadCatalog(workspace);
-        return StartSpecificDrill(workspace, catalog, drillId, mode);
+        return StartSpecificDrill(workspace, catalog, drillId, mode, shouldOpen);
     }
 
-    private int StartSpecificDrill(string workspace, CatalogDocument catalog, string drillId, PracticeMode mode)
+    private int StartSpecificDrill(
+        string workspace,
+        CatalogDocument catalog,
+        string drillId,
+        PracticeMode mode,
+        bool shouldOpen = false)
     {
         var drill = catalog.Drills.FirstOrDefault(d => d.Id.Equals(drillId, StringComparison.OrdinalIgnoreCase));
         if (drill is null)
@@ -659,7 +751,7 @@ public sealed class CliApplication
 
         _out.WriteLine($"Started drill : {drill.Id} - {drill.Title}");
         _out.WriteLine($"Mode          : {state.ActiveSession.Mode}");
-        _out.WriteLine($"Practice file : {generated.AbsolutePracticeFile}");
+        _out.WriteLine($"Practice file : {PracticeStubGenerator.FormatClickablePath(generated.AbsolutePracticeFile)}");
         if (mode == PracticeMode.Copy)
         {
             _out.WriteLine($"Reference file: {Path.Combine(workspace, drill.File.Replace('/', Path.DirectorySeparatorChar))}");
@@ -671,6 +763,11 @@ public sealed class CliApplication
         else if (!string.IsNullOrWhiteSpace(drill.PracticeContract?.TwistPrompt))
         {
             _out.WriteLine($"Twist         : {drill.PracticeContract.TwistPrompt}");
+        }
+
+        if (shouldOpen)
+        {
+            OpenPracticeFile(generated.AbsolutePracticeFile);
         }
 
         _out.WriteLine();

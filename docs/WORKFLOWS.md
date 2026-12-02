@@ -75,8 +75,9 @@ pd status
    `pd practice` / `pd start` generates a compilable `*Practice.local.cs` file wired to the xUnit tests and starts the session timer.
 
 3. **Implement and run tests inside your IDE**:
-   - **Antigravity IDE**: Open the generated `*Practice.local.cs` path printed by `pd start`. Implement the TODOs, run `pd check` in the integrated terminal (or run the filtered test directly).
-   - **JetBrains Rider (with Air)**: Open `CSharpWorkbench.sln`, open the generated `*Practice.local.cs`, run the `*PracticeTests` class in Rider's Unit Test Explorer (red -> green), then run `pd check` in Rider's terminal to record your rep, duration, and next Leitner due date.
+   - **Quick jump**: `pd practice`, `pd start`, and `pd current` print `Practice file : <path>:<todo-line>`. **Ctrl+Click** (or Cmd+Click) the path in your terminal to jump straight to the first `// TODO:` line, or configure `pd config editor rider` / `pd config editor antigravity` once and run `pd practice --open` (or `pd open`).
+   - **Antigravity IDE**: Ctrl+Click the printed `path:line` (or click the link returned by the agent), implement the TODOs, and run `pd check`.
+   - **JetBrains Rider (with Air)**: Open `CSharpWorkbench.sln`, Ctrl+Click the printed `path:line` (or run `pd open`), run the `*PracticeTests` class in Rider's Unit Test Explorer (red -> green), then run `pd check` in Rider's terminal to record your rep, duration, and next Leitner due date.
 
 4. **Verify and log**:
    ```bash

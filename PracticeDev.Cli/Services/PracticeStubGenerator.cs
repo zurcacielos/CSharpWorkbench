@@ -185,6 +185,28 @@ public sealed class PracticeStubGenerator
         return sb.ToString().TrimEnd();
     }
 
+    public static int FindFirstTodoLine(string absolutePath)
+    {
+        if (!File.Exists(absolutePath))
+        {
+            return 1;
+        }
+
+        var lines = File.ReadAllLines(absolutePath);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Contains("TODO", StringComparison.OrdinalIgnoreCase))
+            {
+                return i + 1;
+            }
+        }
+
+        return 1;
+    }
+
+    public static string FormatClickablePath(string absolutePath) =>
+        $"{absolutePath}:{FindFirstTodoLine(absolutePath)}";
+
     private static string SanitizeIdentifier(string input)
     {
         var chars = input.Where(char.IsLetterOrDigit).ToArray();

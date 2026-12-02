@@ -54,4 +54,5 @@ public sealed class ActiveSession
 public sealed class GlobalConfigDocument
 {
     public string? DefaultWorkspace { get; set; }
+    public string? EditorCommand { get; set; }
 }

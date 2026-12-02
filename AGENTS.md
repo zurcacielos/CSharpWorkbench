@@ -44,11 +44,13 @@ dotnet test                                    # Run CSharpWorkbench.Tests and P
 
 User-driven practice loop commands (run on request, or guide the user to run):
 ```bash
-pd practice [--mode copy|recall|twist]         # Resume unfinished drill safely, or start next recommended drill
-pd start [drill-id] [--mode copy|recall|twist] # Start/reset a specific drill stub
-pd check [drill-id] [--note "..."]             # Run practice xUnit filter, log rep + duration + next due date
-pd log <drill-id> [--mode ...] [--minutes <n>] # Record a manual/whiteboard rep
-pd clean [drill-id | --all]                    # Delete temporary *Practice.local.cs stubs (keeps log history)
+pd practice [--mode copy|recall|twist] [--open]         # Resume unfinished drill safely, or start next recommended drill
+pd start [drill-id] [--mode copy|recall|twist] [--open] # Start/reset a specific drill stub
+pd open                                                 # Open active practice file in configured editor at first TODO line
+pd config [editor <cmd|clear>]                          # Show or set editor command (e.g. rider, antigravity) for --open / pd open
+pd check [drill-id] [--note "..."]                      # Run practice xUnit filter, log rep + duration + next due date
+pd log <drill-id> [--mode ...] [--minutes <n>]          # Record a manual/whiteboard rep
+pd clean [drill-id | --all]                             # Delete temporary *Practice.local.cs stubs (keeps log history)
 ```
 
 If you modify code inside `PracticeDev.Cli/`, always run `dotnet test` and reinstall the global tool via `.\scripts\install-cli.ps1` (Windows) or `./scripts/install-cli.sh` (macOS/Linux).
@@ -57,6 +59,7 @@ If you modify code inside `PracticeDev.Cli/`, always run `dotnet test` and reins
 
 ### A. Coaching & Active Practice (Do Not Spoil)
 - **Never write the solution into an active `*Practice.local.cs` file** unless the user explicitly asks you to implement or reveal it.
+- **Always surface clickable file links in chat**: Whenever you run `pd practice`, `pd start`, or `pd current` on the user's behalf, reply with a clickable Markdown `file://` link to the active `*Practice.local.cs` file at its first `TODO` line (using the `path:line` output from `pd`). Only include a clickable link to the reference file when the mode is `copy`; **never** link or display the reference file during `recall` or `twist` drills.
 - During `recall` or `twist` drills, if the user asks for help, give progressive hints:
   1. First hint: Conceptual reminder or edge case to check.
   2. Second hint: Key API/pattern or method structure without full code.
